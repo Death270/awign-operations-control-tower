@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Awign | AI Operations Control Tower</title>
+<style>
+:root{--navy:#132b4a;--blue:#2e6da4;--teal:#138a83;--bg:#f3f6fa;--ink:#182433;--muted:#65758b;--line:#dce4ed;--white:#fff;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102744,#24547c);color:#fff;padding:26px max(20px,calc((100% - 1180px)/2))}
+header h1{margin:0;font-size:25px;letter-spacing:.2px}header p{margin:7px 0 0;color:#d7e5f2}
+main{max-width:1180px;margin:22px auto;padding:0 18px}.notice{background:#fff8e8;border:1px solid #f1d69c;color:#73510c;padding:12px 15px;border-radius:9px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:16px;box-shadow:0 2px 7px #132b4a0a}
+.kpi small{display:block;color:var(--muted);font-weight:600}.kpi strong{display:block;font-size:25px;margin:6px 0 2px;color:var(--navy)}.kpi span{font-size:12px;color:var(--muted)}
+.section{margin-top:17px}.section h2{font-size:17px;margin:0 0 10px;color:var(--navy)}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}input{width:100%;padding:8px;border:1px solid var(--line);border-radius:7px;font:inherit}
+.inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.chart{width:100%;height:220px}.barrow{display:grid;grid-template-columns:145px 1fr 70px;gap:8px;align-items:center;margin:11px 0;font-size:12px}.track{height:10px;background:#e8eef5;border-radius:99px;overflow:hidden}.fill{height:100%;background:var(--teal);border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:700;background:#f7f9fc}
+.tag{display:inline-block;border-radius:20px;padding:3px 8px;background:#e8f4f2;color:#126c66;font-size:11px;font-weight:700}.decision{padding:13px;border-left:4px solid var(--teal);background:#eff8f6;border-radius:7px}
+footer{color:var(--muted);font-size:11px;margin:18px 0 30px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.inputs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.grid,.inputs{grid-template-columns:1fr}header h1{font-size:20px}}
+</style></head><body>
+<header><h1>AI Operations & Unit Economics Control Tower</h1><p>Illustrative 100-worker AI data collection pilot · 30-day operating review</p></header>
+<main>
+<div class="notice"><b>Illustrative case study only:</b> All inputs and outputs are hypothetical assumptions created independently for demonstration. They are not Awign internal data, actual client rates, actual costs or claims about current performance.</div>
+<div class="grid" id="kpis"></div>
+<div class="section two">
+<div class="card"><h2>Scenario assumptions — edit to test</h2><div class="inputs">
+<div><label>Assigned workers</label><input id="workers" type="number" min="1" value="100"></div>
+<div><label>Pilot days</label><input id="days" type="number" min="1" value="30"></div>
+<div><label>Utilisation (%)</label><input id="util" type="number" min="1" max="100" value="85"></div>
+<div><label>Tasks / active worker / day</label><input id="tasks" type="number" min="1" value="80"></div>
+<div><label>Acceptance rate (%)</label><input id="accept" type="number" min="1" max="100" value="92"></div>
+<div><label>Price / accepted task (₹)</label><input id="price" type="number" min="0" value="18"></div>
+<div><label>Worker payout / day (₹)</label><input id="payout" type="number" min="0" value="450"></div>
+<div><label>Equipment / active worker-day (₹)</label><input id="equip" type="number" min="0" value="55"></div>
+<div><label>QA cost / submitted task (₹)</label><input id="qa" type="number" min="0" step=".1" value="1.2"></div>
+<div><label>Supervisor cost / day (₹)</label><input id="supervisor" type="number" min="0" value="5000"></div>
+<div><label>One-time setup cost (₹)</label><input id="setup" type="number" min="0" value="75000"></div>
+<div><label>Minimum contribution margin (%)</label><input id="threshold" type="number" min="0" max="100" value="18"></div>
+</div></div>
+<div class="card"><h2>Operating health</h2><div id="health"></div><h2 style="margin-top:18px">Management interpretation</h2><div id="decision" class="decision"></div></div>
+</div>
+<div class="section two">
+<div class="card"><h2>Daily output — illustrative 10-day pattern</h2><canvas id="outputChart" class="chart"></canvas></div>
+<div class="card"><h2>Cost mix</h2><div id="costmix"></div><p style="font-size:11px;color:var(--muted)">Direct operating costs exclude corporate overhead, tax, financing and one-time setup.</p></div>
+</div>
+<div class="section card"><h2>Unit economics summary</h2><div style="overflow:auto"><table id="unitTable"></table></div></div>
+<div class="section card"><h2>30-day management review — what I would investigate</h2>
+<table><thead><tr><th>Signal</th><th>Potential interpretation</th><th>Management action</th></tr></thead><tbody>
+<tr><td>Low utilisation</td><td>Insufficient task allocation, attendance gaps or poor scheduling</td><td>Rebalance shifts and demand forecasts; investigate worker-level blockers</td></tr>
+<tr><td>Low acceptance</td><td>Instructions, training, tools or QA standards may be unclear</td><td>Segment rejection reasons; retrain; sample work before full release</td></tr>
+<tr><td>High cost per accepted task</td><td>Rework, idle time, low throughput or expensive supervision</td><td>Analyse cost by cohort/site/task type; address the largest driver first</td></tr>
+<tr><td>Weak contribution margin</td><td>Pricing, productivity or direct cost structure may be unsustainable</td><td>Test price and productivity scenarios before adding capacity</td></tr>
+<tr><td>Output rising but quality falling</td><td>Volume incentives may be encouraging poor submissions</td><td>Balance throughput incentives with acceptance and rework thresholds</td></tr>
+</tbody></table></div>
+<footer>Independent candidate project. The operating design is illustrative and does not represent Awign's actual systems, clients, economics or internal processes. This prototype is a decision-support concept, not an audited financial model or production system.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), money=n=>'₹'+Math.round(n).toLocaleString('en-IN'), num=n=>Math.round(n).toLocaleString('en-IN'), pct=n=>(n*100).toFixed(1)+'%';
+function calculate(){
+ const v={w:+$('workers').value,d:+$('days').value,u:+$('util').value/100,t:+$('tasks').value,a:+$('accept').value/100,p:+$('price').value,lab:+$('payout').value,eq:+$('equip').value,qa:+$('qa').value,sup:+$('supervisor').value,setup:+$('setup').value,threshold:+$('threshold').value/100};
+ const active=v.w*v.u*v.d, submitted=active*v.t, accepted=submitted*v.a, revenue=accepted*v.p;
+ const labour=active*v.lab,equipment=active*v.eq,qacost=submitted*v.qa,supervision=v.d*v.sup;
+ const direct=labour+equipment+qacost+supervision, contribution=revenue-direct, after=contribution-v.setup, margin=contribution/revenue;
+ const cpa=direct/accepted, breakeven=(direct+v.setup)/accepted;
+ const kpis=[
+ ['Assigned workforce',num(v.w),'Pilot capacity'],
+ ['Active worker-days',num(active),'Workers × days × utilisation'],
+ ['Tasks submitted',num(submitted),'Total production volume'],
+ ['Accepted tasks',num(accepted),'Quality-adjusted output'],
+ ['Acceptance rate',pct(v.a),'Accepted / submitted'],
+ ['Revenue',money(revenue),'Accepted tasks × assumed price'],
+ ['Contribution before setup',money(contribution),'Revenue less direct costs'],
+ ['Contribution margin',pct(margin),'Before one-time setup']
+ ];
+ $('kpis').innerHTML=kpis.map(x=>`<div class="card kpi"><small>${x[0]}</small><strong>${x[1]}</strong><span>${x[2]}</span></div>`).join('');
+ const checks=[['Utilisation',v.u,.85],['Acceptance rate',v.a,.92],['Contribution margin',margin,v.threshold]];
+ $('health').innerHTML=checks.map(c=>`<div class="barrow"><span>${c[0]}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,c[1]*100))}%"></div></div><b>${pct(c[1])}</b></div>`).join('');
+ const viable=margin>=v.threshold && v.a>=.92 && v.u>=.85;
+ $('decision').innerHTML=viable?'<b>Indicative: progress to a controlled scale-up review.</b><br>Illustrative quality, utilisation and contribution thresholds are met. Validate repeatability across cohorts and client demand before adding capacity.':'<b>Indicative: do not scale yet.</b><br>At least one operating or economic threshold is not met. Diagnose the weakest driver, run a corrective-action cycle and reassess using verified pilot data.';
+ const costs=[['Labour',labour],['Equipment / connectivity',equipment],['Quality assurance',qacost],['Supervision',supervision]];
+ $('costmix').innerHTML=costs.map(c=>`<div class="barrow"><span>${c[0]}</span><div class="track"><div class="fill" style="width:${direct?c[1]/direct*100:0}%"></div></div><b>${money(c[1])}</b></div>`).join('');
+ $('unitTable').innerHTML='<thead><tr><th>Metric</th><th>Illustrative result</th></tr></thead><tbody>'+
+ [['Submitted tasks',num(submitted)],['Accepted tasks',num(accepted)],['Revenue',money(revenue)],['Direct operating costs',money(direct)],['Contribution before setup',money(contribution)],['One-time setup',money(v.setup)],['Contribution after setup',money(after)],['Contribution margin before setup',pct(margin)],['Cost per accepted task',money(cpa)],['Break-even price per accepted task incl. setup',money(breakeven)]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</tbody>';
+ drawChart(v,submitted,accepted);
+}
+function drawChart(v,submitted,accepted){
+ const c=$('outputChart'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;
+ c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const vals=Array.from({length:10},(_,i)=>Math.round((accepted/v.d)*(0.88+((i*7)%9)/50)));
+ const pad={l:38,r:12,t:15,b:28},max=Math.max(...vals)*1.15,chartW=w-pad.l-pad.r,chartH=h-pad.t-pad.b;
+ ctx.strokeStyle='#dce4ed';ctx.fillStyle='#65758b';ctx.font='10px Arial';
+ for(let i=0;i<4;i++){let y=pad.t+chartH*i/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(Math.round(max*(1-i/3)).toLocaleString('en-IN'),2,y+3)}
+ const bw=chartW/vals.length*.55;vals.forEach((v,i)=>{let bh=v/max*chartH,x=pad.l+(i+.5)*chartW/vals.length-bw/2,y=pad.t+chartH-bh;ctx.fillStyle='#138a83';ctx.fillRect(x,y,bw,bh);ctx.fillStyle='#65758b';ctx.fillText('D'+(i+1),x-2,h-7)});
+}
+document.querySelectorAll('input').forEach(x=>x.addEventListener('input',calculate));window.addEventListener('resize',calculate);calculate();
+</script></body></html>
